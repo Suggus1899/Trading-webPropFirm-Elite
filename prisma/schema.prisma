@@ -1,0 +1,145 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum AccountStatus {
+  ACTIVE
+  PASSED
+  FAILED
+  LIQUIDATED
+}
+
+enum AccountType {
+  CHALLENGE
+  FUNDED
+  TOURNAMENT
+}
+
+enum AffiliateStatus {
+  NONE
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum PayoutStatus {
+  PENDING
+  APPROVED
+  DENIED
+}
+
+model User {
+  id               String           @id @default(uuid())
+  email            String           @unique
+  passwordHash     String
+  name             String
+  role             Role             @default(USER)
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  accounts         Account[]
+  payoutRequests   PayoutRequest[]
+
+  // Affiliate
+  affiliateStatus  AffiliateStatus  @default(NONE)
+  referralCode     String?          @unique
+  commissionBalance Float           @default(0)
+  referredUsers    User[]           @relation("Referrals")
+  referrerId       String?
+  referrer         User?            @relation("Referrals", fields: [referrerId], references: [id])
+}
+
+model Plan {
+  id                    String    @id @default(uuid())
+  name                  String
+  purchasePrice         Float
+  resetPrice            Float
+  activationFee         Float
+  startingBalance       Float
+  phases                Int       @default(1)
+  profitTarget          Float
+  dailyLossLimit        Float
+  maxTrailingDrawdown   Float
+  maxContracts          Int
+  minDays               Int
+  consistencyPercentage Float     @default(30)
+  isActive              Boolean   @default(true)
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  accounts              Account[]
+}
+
+model Account {
+  id               String        @id @default(uuid())
+  userId           String
+  user             User          @relation(fields: [userId], references: [id])
+  planId           String?
+  plan             Plan?         @relation(fields: [planId], references: [id])
+  
+  type             AccountType   @default(CHALLENGE)
+  status           AccountStatus @default(ACTIVE)
+  
+  currentBalance   Float
+  highestBalance   Float
+  brokerAccountId  String?       @unique // ID in Tradovate/Rithmic
+  
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  trades           Trade[]
+  payoutRequests   PayoutRequest[]
+  copyConfig       TraderCopyConfig?
+}
+
+model Trade {
+  id               String    @id @default(uuid())
+  accountId        String
+  account          Account   @relation(fields: [accountId], references: [id])
+  symbol           String
+  side             String    // BUY, SELL
+  qty              Int
+  openTime         DateTime
+  closeTime        DateTime?
+  openPrice        Float
+  closePrice       Float?
+  profit           Float?
+  
+  createdAt        DateTime  @default(now())
+}
+
+model PayoutRequest {
+  id               String       @id @default(uuid())
+  userId           String
+  user             User         @relation(fields: [userId], references: [id])
+  accountId        String
+  account          Account      @relation(fields: [accountId], references: [id])
+  amount           Float
+  status           PayoutStatus @default(PENDING)
+  
+  aiAuditScore     Int?
+  aiAuditReport    String?
+  
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+}
+
+model TraderCopyConfig {
+  id               String   @id @default(uuid())
+  accountId        String   @unique
+  account          Account  @relation(fields: [accountId], references: [id])
+  multiplier       Float    @default(5)
+  isActive         Boolean  @default(true)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
