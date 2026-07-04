@@ -1,0 +1,126 @@
+/* Admin Styles adapting to Premium Aesthetic */
+.admin-layout {
+  display: flex;
+  min-height: 100vh;
+  background-color: var(--bg-darker);
+}
+
+.admin-content {
+  flex: 1;
+  padding: 3rem 5%;
+}
+
+.admin-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4rem;
+  border-bottom: 1px solid rgba(255,255,255,0.03);
+  padding-bottom: 1.5rem;
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  background: var(--bg-glass);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--border-glass);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+}
+
+.admin-table th, .admin-table td {
+  padding: 1.5rem;
+  text-align: left;
+  border-bottom: 1px solid rgba(255,255,255,0.03);
+}
+
+.admin-table th {
+  background: rgba(0,0,0,0.3);
+  color: var(--text-muted);
+  font-weight: 600;
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.status {
+  padding: 0.4rem 1rem;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.status.pending { background: rgba(255, 170, 0, 0.1); color: #ffaa00; border: 1px solid rgba(255, 170, 0, 0.3); }
+.ai-score.safe { color: var(--success); font-weight: 600; }
+.ai-score.danger { color: var(--accent); font-weight: 600; }
+
+/* AI Audit Widget - Cyber/Tech Look */
+.ai-audit-widget {
+  margin-top: 4rem;
+  background: rgba(10, 15, 28, 0.8);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 42, 95, 0.5);
+  border-radius: 16px;
+  padding: 2.5rem;
+  box-shadow: 0 0 30px rgba(255, 42, 95, 0.1), inset 0 0 20px rgba(255, 42, 95, 0.05);
+}
+
+.widget-header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 2rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid rgba(255, 42, 95, 0.2);
+}
+
+.widget-header h3 {
+  font-family: var(--font-outfit);
+  font-size: 1.5rem;
+}
+
+.audit-item {
+  margin-bottom: 1.5rem;
+  padding: 1.5rem;
+  border-radius: 12px;
+  background: rgba(0,0,0,0.4);
+  border-left: 4px solid;
+}
+
+.audit-item.violation { border-left-color: var(--accent); box-shadow: 0 0 15px rgba(255, 42, 95, 0.05); }
+.audit-item.safe { border-left-color: var(--success); box-shadow: 0 0 15px rgba(0, 255, 136, 0.05); }
+
+.audit-item h4 {
+  margin-bottom: 0.5rem;
+  font-family: var(--font-inter);
+}
+
+.audit-item p {
+  color: var(--text-muted);
+  font-size: 1rem;
+}
+
+.widget-actions {
+  display: flex;
+  gap: 1.5rem;
+  margin-top: 3rem;
+}
+
+.btn-danger {
+  background: linear-gradient(135deg, var(--accent), #ff0044);
+  color: white;
+  padding: 1rem 2rem;
+  border-radius: 8px;
+  font-weight: 700;
+  border: none;
+  cursor: pointer;
+  transition: all 0.3s;
+  box-shadow: 0 4px 15px rgba(255, 42, 95, 0.4);
+}
+
+.btn-danger:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(255, 42, 95, 0.6);
+}

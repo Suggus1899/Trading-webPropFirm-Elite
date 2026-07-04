@@ -4,7 +4,6 @@ generator client {
 
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL")
 }
 
 enum Role {
@@ -38,6 +37,18 @@ enum PayoutStatus {
   DENIED
 }
 
+enum PayoutMethod {
+  CRYPTO
+  BANK
+}
+
+enum OrderStatus {
+  PENDING
+  COMPLETED
+  FAILED
+  CANCELED
+}
+
 model User {
   id               String           @id @default(uuid())
   email            String           @unique
@@ -49,6 +60,7 @@ model User {
 
   accounts         Account[]
   payoutRequests   PayoutRequest[]
+  orders           Order[]
 
   // Affiliate
   affiliateStatus  AffiliateStatus  @default(NONE)
@@ -78,6 +90,7 @@ model Plan {
   updatedAt             DateTime  @updatedAt
 
   accounts              Account[]
+  orders                Order[]
 }
 
 model Account {
@@ -126,6 +139,10 @@ model PayoutRequest {
   account          Account      @relation(fields: [accountId], references: [id])
   amount           Float
   status           PayoutStatus @default(PENDING)
+  payoutMethod     PayoutMethod @default(CRYPTO)
+  cryptoAddress    String?
+  cryptoNetwork    String?
+  txHash           String?
   
   aiAuditScore     Int?
   aiAuditReport    String?
@@ -142,4 +159,23 @@ model TraderCopyConfig {
   isActive         Boolean  @default(true)
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
+}
+
+model Order {
+  id               String       @id @default(uuid())
+  userId           String
+  user             User         @relation(fields: [userId], references: [id])
+  planId           String
+  plan             Plan         @relation(fields: [planId], references: [id])
+  
+  amount           Float
+  currency         String       @default("USD")
+  status           OrderStatus  @default(PENDING)
+  
+  paymentMethod    String       @default("crypto")
+  providerOrderId  String?      @unique // Coinbase Commerce Charge ID
+  hostedUrl        String?      // Coinbase Commerce Hosted URL
+  
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
 }
